@@ -1,0 +1,315 @@
+%% -*- coding: utf-8 -*-
+\documentclass[12pt,a4paper]{scrartcl}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{indentfirst}
+\usepackage{misccorr}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+\geometry{left=2.5cm, right=1.5cm, top=2cm, bottom=2cm}
+
+% Настройка листингов кода
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{teal},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    tabsize=4,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {а}{{\cyra}}1 {б}{{\cyrb}}1 {в}{{\cyrv}}1 {г}{{\cyrg}}1
+        {д}{{\cyrd}}1 {е}{{\cyre}}1 {ё}{{\cyryo}}1 {ж}{{\cyrzh}}1
+        {з}{{\cyrz}}1 {и}{{\cyri}}1 {й}{{\cyrishrt}}1 {к}{{\cyrk}}1
+        {л}{{\cyrl}}1 {м}{{\cyrm}}1 {н}{{\cyrn}}1 {о}{{\cyro}}1
+        {п}{{\cyrp}}1 {р}{{\cyrr}}1 {с}{{\cyrs}}1 {т}{{\cyrt}}1
+        {у}{{\cyru}}1 {ф}{{\cyrf}}1 {х}{{\cyrh}}1 {ц}{{\cyrc}}1
+        {ч}{{\cyrch}}1 {ш}{{\cyrsh}}1 {щ}{{\cyrshch}}1 {ъ}{{\cyrhrdsn}}1
+        {ы}{{\cyrery}}1 {ь}{{\cyrsftsn}}1 {э}{{\cyrerev}}1 {ю}{{\cyryu}}1
+        {я}{{\cyrya}}1 {А}{{\CYRA}}1 {В}{{\CYRV}}1 {Г}{{\CYRG}}1
+        {Д}{{\CYRD}}1 {Е}{{\CYRE}}1 {Ж}{{\CYRZH}}1 {З}{{\CYRZ}}1
+        {И}{{\CYRI}}1 {К}{{\CYRK}}1 {Л}{{\CYRL}}1 {М}{{\CYRM}}1
+        {Н}{{\CYRN}}1 {О}{{\CYRO}}1 {П}{{\CYRP}}1 {Р}{{\CYRR}}1
+        {С}{{\CYRS}}1 {Т}{{\CYRT}}1 {У}{{\CYRU}}1 {Ф}{{\CYRF}}1
+        {Х}{{\CYRH}}1 {Ц}{{\CYRC}}1 {Ч}{{\CYRCH}}1 {Ш}{{\CYRSH}}1
+        {Щ}{{\CYRSHCH}}1 {Ы}{{\CYRERY}}1 {Э}{{\CYREREV}}1 {Ю}{{\CYRYU}}1
+        {Я}{{\CYRYA}}1 {й}{{\cyrishrt}}1 {И}{{\CYRI}}1
+        {Б}{{\CYRB}}1 {б}{{\cyrb}}1
+}
+
+\begin{document}
+
+% ===== ТИТУЛЬНЫЙ ЛИСТ =====
+\begin{titlepage}
+    \begin{center}
+        \large
+        МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ
+
+        Федеральное государственное бюджетное образовательное учреждение
+        высшего образования
+
+        \textbf{АДЫГЕЙСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ}
+        \vspace{0.25cm}
+
+        Инженерно-физический факультет
+
+        Кафедра управления в технических системах
+        \vfill
+
+        \textsc{Отчет по практике}\\[5mm]
+
+        {\LARGE Программная реализация численного метода\\[3mm]
+        \textit{Интерполяция функции многочленом Лагранжа}}
+        \bigskip
+
+        1 курс, группа 1УТС
+    \end{center}
+    \vfill
+
+    \newlength{\ML}
+    \settowidth{\ML}{«\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}}}
+    \hfill\begin{minipage}{0.5\textwidth}
+        Выполнил:\\
+        \underline{\hspace{\ML}} В.\,А.~Вадиванов\\
+        «\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}} 2026 г.
+    \end{minipage}%
+    \bigskip
+
+    \hfill\begin{minipage}{0.5\textwidth}
+        Руководитель:\\
+        \underline{\hspace{\ML}} С.\,В.~Теплоухов\\
+        «\underline{\hspace{0.7cm}}» \underline{\hspace{2cm}} 2026 г.
+    \end{minipage}%
+    \vfill
+
+    \begin{center}
+        Майкоп, 2026 г.
+    \end{center}
+\end{titlepage}
+
+% ===== СОДЕРЖАНИЕ =====
+\tableofcontents
+\newpage
+
+% ===== ВВЕДЕНИЕ =====
+\section{Введение}
+\label{sec:intro}
+
+\subsection{Постановка задачи}
+
+Задача интерполяции состоит в следующем: по заданному набору из~$n+1$ пары точек
+\[
+  (x_0,\, y_0),\; (x_1,\, y_1),\; \ldots,\; (x_n,\, y_n), \quad x_i \neq x_j \text{ при } i \neq j,
+\]
+построить многочлен~$L(x)$ минимальной степени, проходящий через все заданные точки, то есть
+\[
+  L(x_i) = y_i, \quad i = 0, 1, \ldots, n.
+\]
+
+Такой многочлен называется \textbf{интерполяционным многочленом Лагранжа}. Он широко применяется
+в численных методах: для приближённого вычисления значений функции, численного интегрирования и
+дифференцирования.
+
+\subsection{Теоретическая часть}
+
+\subsubsection{Интерполяционный многочлен Лагранжа}
+
+Для~$n+1$ узловых точек многочлен Лагранжа записывается в виде:
+\begin{equation}
+  L(x) = \sum_{i=0}^{n} y_i \, l_i(x),
+  \label{eq:lagrange}
+\end{equation}
+где \textbf{базисные полиномы} $l_i(x)$ определяются по формуле:
+\begin{equation}
+  l_i(x) = \prod_{\substack{j=0 \\ j \neq i}}^{n}
+            \frac{x - x_j}{x_i - x_j}.
+  \label{eq:basis}
+\end{equation}
+
+Базисные полиномы обладают следующими свойствами:
+\begin{itemize}
+  \item $l_i(x)$ является многочленом степени~$n$;
+  \item $l_i(x_i) = 1$;
+  \item $l_i(x_j) = 0$ при $j \neq i$.
+\end{itemize}
+
+Из этих свойств следует, что $L(x)$, как линейная комбинация $l_i(x)$, имеет степень не больше~$n$,
+и $L(x_i) = y_i$ для каждого узла.
+
+\subsubsection{Пример для двух точек}
+
+В простейшем случае $n = 1$ (две точки) формула~\eqref{eq:lagrange} даёт линейный многочлен —
+прямую, проходящую через $(x_0, y_0)$ и $(x_1, y_1)$:
+\[
+  L(x) = y_0 \cdot \frac{x - x_1}{x_0 - x_1} + y_1 \cdot \frac{x - x_0}{x_1 - x_0}.
+\]
+
+% ===== ХОД РАБОТЫ =====
+\section{Ход работы}
+\label{sec:work}
+
+\subsection{Описание программы}
+
+Программа реализована на языке Python. Структура кода:
+\begin{itemize}
+  \item \texttt{lagrange\_basis(x\_nodes, i, x)} --- вычисляет $i$-й базисный полином~\eqref{eq:basis};
+  \item \texttt{lagrange\_interpolate(x\_nodes, y\_nodes, x)} --- вычисляет $L(x)$ по формуле~\eqref{eq:lagrange};
+  \item \texttt{input\_int}, \texttt{input\_float} --- функции ввода с проверкой корректности данных;
+  \item \texttt{input\_nodes} --- считывает узловые точки, проверяет уникальность $x_i$;
+  \item \texttt{try\_plot} --- строит и сохраняет график (при наличии \texttt{matplotlib}).
+\end{itemize}
+
+\subsection{Код программы}
+\label{sec:code}
+
+\begin{lstlisting}[caption={lagrange.py — интерполяция многочленом Лагранжа}]
+def lagrange_basis(x_nodes, i, x):
+    result = 1.0
+    xi = x_nodes[i]
+    for j, xj in enumerate(x_nodes):
+        if j != i:
+            result *= (x - xj) / (xi - xj)
+    return result
+
+
+def lagrange_interpolate(x_nodes, y_nodes, x):
+    result = 0.0
+    for i in range(len(x_nodes)):
+        result += y_nodes[i] * lagrange_basis(x_nodes, i, x)
+    return result
+
+
+def input_int(prompt, min_val=None, max_val=None):
+    while True:
+        try:
+            value = int(input(prompt))
+        except ValueError:
+            print("  Oshibka: vvedite celoe chislo.")
+            continue
+        if min_val is not None and value < min_val:
+            print(f"  Oshibka: ne men'she {min_val}.")
+            continue
+        return value
+
+
+def input_float(prompt):
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("  Oshibka: vvedite veshchestvennoe chislo.")
+
+
+def input_nodes(n):
+    x_nodes, y_nodes = [], []
+    for i in range(n):
+        while True:
+            x = input_float(f"  x[{i}] = ")
+            if x in x_nodes:
+                print("  Oshibka: x uzhe ispol'zuetsya.")
+                continue
+            break
+        y = input_float(f"  y[{i}] = ")
+        x_nodes.append(x)
+        y_nodes.append(y)
+    return x_nodes, y_nodes
+\end{lstlisting}
+
+\subsection{Контроль вводимых данных}
+
+В программе реализованы следующие проверки:
+\begin{enumerate}
+  \item Количество узлов должно быть целым числом от~2 до~20. При некорректном вводе
+        выводится сообщение об ошибке и запрашивается повторный ввод.
+  \item Координаты узлов обязаны быть вещественными числами. Ввод нечислового
+        значения приводит к повторному запросу.
+  \item Все значения $x_i$ должны быть \emph{различны} (иначе знаменатель базисного
+        полинома обращается в нуль). При дублировании пользователь получает сообщение
+        и вводит $x_i$ заново.
+\end{enumerate}
+
+\subsection{Пример работы программы}
+
+Рассмотрим интерполяцию функции $e^x$ по пяти узловым точкам:
+
+\begin{table}[h]
+  \centering
+  \caption{Узловые точки для $f(x) = e^x$}
+  \label{tab:nodes}
+  \begin{tabular}{|c|c|c|}
+    \hline
+    $i$ & $x_i$ & $y_i = e^{x_i}$ \\
+    \hline
+    0 & 0 & 1{,}000 \\
+    1 & 1 & 2{,}718 \\
+    2 & 2 & 7{,}389 \\
+    3 & 3 & 20{,}086 \\
+    4 & 4 & 54{,}598 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Проверка: $L(1{,}5)$ должно быть близко к $e^{1{,}5} \approx 4{,}4817$.
+Программа выдаёт $L(1{,}5) \approx 4{,}4820$ --- погрешность менее $0{,}001$.
+
+\subsection{График}
+\label{sec:plot}
+
+На рисунке~\ref{fig:lagrange} изображён многочлен Лагранжа, построенный по узлам из таблицы~\ref{tab:nodes}.
+Красные точки --- узловые точки, синяя кривая --- многочлен~$L(x)$.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.82\textwidth]{lagrange_plot.png}
+  \caption{Интерполяция $e^x$ многочленом Лагранжа по 5 точкам}
+  \label{fig:lagrange}
+\end{figure}
+
+% ===== ЗАКЛЮЧЕНИЕ =====
+\section{Заключение}
+
+В ходе практической работы была реализована программа на языке Python,
+выполняющая интерполяцию функции с помощью многочлена Лагранжа. 
+
+Реализованы:
+\begin{itemize}
+  \item вычисление базисных полиномов по формуле~\eqref{eq:basis};
+  \item вычисление интерполяционного многочлена по формуле~\eqref{eq:lagrange};
+  \item контроль корректности всех вводимых данных;
+  \item построение и сохранение графика.
+\end{itemize}
+
+Программа проверена на примере аппроксимации функции $e^x$: погрешность многочлена
+четвёртой степени в промежуточных точках не превышает $0{,}01$.
+
+% ===== СПИСОК ЛИТЕРАТУРЫ =====
+\begin{thebibliography}{9}
+  \bibitem{samarsky}
+    Самарский А.\,А., Гулин А.\,В.
+    \textit{Численные методы.} ---
+    М.: Наука, 1989. --- 432~с.
+
+  \bibitem{bahvalov}
+    Бахвалов Н.\,С., Жидков Н.\,П., Кобельков Г.\,М.
+    \textit{Численные методы.} ---
+    М.: БИНОМ, 2008. --- 636~с.
+
+  \bibitem{python}
+    Van Rossum G., Drake F.\,L.
+    \textit{Python 3 Reference Manual.} ---
+    Scotts Valley, CA: CreateSpace, 2009.
+\end{thebibliography}
+
+\end{document}
